@@ -504,3 +504,209 @@ footer {
 .hash-value {
     overflow-wrap: anywhere;
 }
+/* DASHBOARD RISK DISTRIBUTION */
+
+.dashboard-panel {
+    background: #111e33;
+    border: 1px solid #263b58;
+    border-radius: 13px;
+    padding: 27px;
+    margin: 30px 0;
+}
+
+.dashboard-panel .section-heading {
+    margin-bottom: 25px;
+}
+
+.risk-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.risk-row {
+    display: grid;
+    grid-template-columns: 130px minmax(50px, 1fr) 35px;
+    align-items: center;
+    gap: 15px;
+}
+
+.risk-label {
+    color: #cbd5e1;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.risk-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.high-dot {
+    background: #ef4444;
+}
+
+.medium-dot {
+    background: #f59e0b;
+}
+
+.low-dot {
+    background: #22c55e;
+}
+
+.risk-track {
+    height: 11px;
+    background: #26364e;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.risk-fill {
+    height: 100%;
+    border-radius: 20px;
+    min-width: 0;
+}
+
+.high-fill {
+    background: #ef4444;
+}
+
+.medium-fill {
+    background: #f59e0b;
+}
+
+.low-fill {
+    background: #22c55e;
+}
+
+.risk-row strong {
+    color: #f1f5f9;
+    text-align: right;
+}
+
+.chart-note {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+
+/* RECENT ACTIVITY */
+
+.recent-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.recent-heading .section-heading {
+    margin-bottom: 0;
+}
+
+.recent-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.recent-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 650px;
+}
+
+.recent-table th {
+    text-align: left;
+    color: #38bdf8;
+    background: #091426;
+    padding: 15px;
+    font-size: 13px;
+}
+
+.recent-table td {
+    padding: 15px;
+    border-bottom: 1px solid #294768;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.recent-table tr:hover td {
+    background: #172a43;
+}
+
+.risk-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.high-badge {
+    background: #451d25;
+    color: #fca5a5;
+}
+
+.medium-badge {
+    background: #493516;
+    color: #fcd34d;
+}
+
+.low-badge {
+    background: #143d2b;
+    color: #86efac;
+}
+
+.unknown-badge {
+    background: #26364e;
+    color: #cbd5e1;
+}
+
+.report-link {
+    color: #38bdf8;
+    text-decoration: none;
+}
+
+.report-link:hover {
+    text-decoration: underline;
+}
+
+.empty-activity {
+    text-align: center;
+    padding: 35px 10px;
+    color: #94a3b8;
+}
+
+.empty-activity h3 {
+    color: #38bdf8;
+    margin-bottom: 10px;
+}
+
+
+/* RESPONSIVE DASHBOARD ADDITIONS */
+
+@media (max-width: 650px) {
+
+    .dashboard-panel {
+        padding: 18px;
+    }
+
+    .risk-row {
+        grid-template-columns: 105px minmax(40px, 1fr) 25px;
+        gap: 8px;
+    }
+
+    .risk-label {
+        font-size: 12px;
+    }
+
+    .recent-heading {
+        flex-direction: column;
+    }
+
+}

@@ -1,13 +1,10 @@
-
 import sqlite3
 import json
 
 DATABASE = "truthscan.db"
 
 
-# INITIALIZE DATABASE
 def initialize_db():
-
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
@@ -23,7 +20,6 @@ def initialize_db():
         )
     """)
 
-    # FILE INTEGRITY REFERENCES
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS file_references (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,9 +33,7 @@ def initialize_db():
     connection.close()
 
 
-# SAVE ANALYSIS
 def save_analysis(analysis_type, input_data, result):
-
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
@@ -59,12 +53,9 @@ def save_analysis(analysis_type, input_data, result):
     connection.close()
 
 
-# GET ALL HISTORY
 def get_history():
-
     connection = sqlite3.connect(DATABASE)
     connection.row_factory = sqlite3.Row
-
     cursor = connection.cursor()
 
     cursor.execute("""
@@ -73,15 +64,31 @@ def get_history():
     """)
 
     records = cursor.fetchall()
-
     connection.close()
 
     return records
 
 
-# GET DASHBOARD STATISTICS
-def get_statistics():
+def get_recent_history(limit=5):
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+    cursor = connection.cursor()
 
+    cursor.execute("""
+        SELECT id, analysis_type, input_data,
+               risk_score, risk_level, created_at
+        FROM analysis_history
+        ORDER BY id DESC
+        LIMIT ?
+    """, (limit,))
+
+    records = cursor.fetchall()
+    connection.close()
+
+    return records
+
+
+def get_statistics():
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
@@ -116,12 +123,49 @@ def get_statistics():
     }
 
 
-# GET SINGLE RECORD BY ID
-def get_record(record_id):
+def get_risk_distribution():
+    connection = sqlite3.connect(DATABASE)
+    cursor = connection.cursor()
 
+    cursor.execute("""
+        SELECT risk_level, COUNT(*)
+        FROM analysis_history
+        WHERE analysis_type IN ('Text Analysis', 'URL Analysis')
+        AND risk_level IN ('High', 'Medium', 'Low')
+        GROUP BY risk_level
+    """)
+
+    rows = cursor.fetchall()
+    connection.close()
+
+    distribution = {
+        "High": 0,
+        "Medium": 0,
+        "Low": 0
+    }
+
+    for level, count in rows:
+        distribution[level] = count
+
+    total = sum(distribution.values())
+
+    percentages = {}
+
+    for level, count in distribution.items():
+        percentages[level] = round(
+            (count / total) * 100, 1
+        ) if total else 0
+
+    return {
+        "counts": distribution,
+        "percentages": percentages,
+        "total": total
+    }
+
+
+def get_record(record_id):
     connection = sqlite3.connect(DATABASE)
     connection.row_factory = sqlite3.Row
-
     cursor = connection.cursor()
 
     cursor.execute(
@@ -130,18 +174,12 @@ def get_record(record_id):
     )
 
     record = cursor.fetchone()
-
     connection.close()
 
-    if record:
-        return dict(record)
-
-    return None
+    return dict(record) if record else None
 
 
-# SAVE FILE REFERENCE
 def save_file_reference(filename, sha256):
-
     connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
@@ -151,16 +189,17 @@ def save_file_reference(filename, sha256):
         VALUES (?, ?)
     """, (filename, sha256))
 
+    saved = cursor.rowcount > 0
+
     connection.commit()
     connection.close()
 
+    return saved
 
-# CHECK FILE INTEGRITY
+
 def check_file_reference(sha256):
-
     connection = sqlite3.connect(DATABASE)
     connection.row_factory = sqlite3.Row
-
     cursor = connection.cursor()
 
     cursor.execute("""
@@ -169,10 +208,6 @@ def check_file_reference(sha256):
     """, (sha256,))
 
     reference = cursor.fetchone()
-
     connection.close()
 
-    if reference:
-        return dict(reference)
-
-    return None
+    return dict(reference) if reference else None

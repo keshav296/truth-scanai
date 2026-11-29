@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,209 +13,372 @@
 
 <body>
 
-    <div class="dashboard">
+<div class="dashboard">
 
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-            <div class="logo">
-                <h2>TruthScan <span>AI</span></h2>
-                <p>Digital Forensics System</p>
+        <div class="logo">
+            <h2>TruthScan <span>AI</span></h2>
+            <p>Digital Forensics System</p>
+        </div>
+
+        <nav>
+            <a href="/" class="active">Dashboard</a>
+            <a href="/text-analysis">Text Analysis</a>
+            <a href="/url-analysis">URL Analysis</a>
+            <a href="/file-analysis">File Analysis</a>
+            <a href="/history">Analysis History</a>
+            <a href="#about">About Project</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>TruthScan AI</p>
+            <small>College Project 2026</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your digital investigation workspace.</p>
             </div>
 
-            <nav>
-                <a href="/" class="active">Dashboard</a>
-                <a href="/text-analysis">Text Analysis</a>
-                <a href="/url-analysis">URL Analysis</a>
-                <a href="/file-analysis">File Analysis</a>
-                <a href="/history">Analysis History</a>
-                <a href="#about">About Project</a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <p>TruthScan AI</p>
-                <small>College Project 2026</small>
+            <div class="status">
+                <span class="status-dot"></span>
+                System Online
             </div>
 
-        </aside>
+        </header>
 
 
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
+        <!-- WELCOME -->
+        <section class="welcome">
 
-            <!-- HEADER -->
-            <header class="topbar">
+            <div>
+                <p class="tagline">AI POWERED DIGITAL FORENSICS</p>
 
-                <div>
-                    <h1>Dashboard</h1>
-                    <p>Welcome to your digital investigation workspace.</p>
+                <h2>Analyze. Detect. <span>Discover.</span></h2>
+
+                <p>
+                    Analyze suspicious digital content using
+                    intelligent analysis tools and file
+                    integrity verification.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-section">
+
+            <div class="stat-card">
+                <h3>Total Analyses</h3>
+                <p>{{ stats.total }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>High Risk</h3>
+                <p>{{ stats.high }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Medium Risk</h3>
+                <p>{{ stats.medium }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Low Risk</h3>
+                <p>{{ stats.low }}</p>
+            </div>
+
+        </section>
+
+
+        <!-- RISK DISTRIBUTION -->
+        <section class="dashboard-panel">
+
+            <div class="section-heading">
+                <h2>Risk Distribution</h2>
+                <p>
+                    Distribution of Text and URL analysis results.
+                </p>
+            </div>
+
+            <div class="risk-chart">
+
+                <div class="risk-row">
+
+                    <div class="risk-label">
+                        <span class="risk-dot high-dot"></span>
+                        High Risk
+                    </div>
+
+                    <div class="risk-track">
+                        <div class="risk-fill high-fill"
+                             style="width: {{ risk_distribution.percentages.High }}%;">
+                        </div>
+                    </div>
+
+                    <strong>
+                        {{ risk_distribution.counts.High }}
+                    </strong>
+
                 </div>
 
-                <div class="status">
-                    <span class="status-dot"></span>
-                    System Online
+
+                <div class="risk-row">
+
+                    <div class="risk-label">
+                        <span class="risk-dot medium-dot"></span>
+                        Medium Risk
+                    </div>
+
+                    <div class="risk-track">
+                        <div class="risk-fill medium-fill"
+                             style="width: {{ risk_distribution.percentages.Medium }}%;">
+                        </div>
+                    </div>
+
+                    <strong>
+                        {{ risk_distribution.counts.Medium }}
+                    </strong>
+
                 </div>
 
-            </header>
+
+                <div class="risk-row">
+
+                    <div class="risk-label">
+                        <span class="risk-dot low-dot"></span>
+                        Low Risk
+                    </div>
+
+                    <div class="risk-track">
+                        <div class="risk-fill low-fill"
+                             style="width: {{ risk_distribution.percentages.Low }}%;">
+                        </div>
+                    </div>
+
+                    <strong>
+                        {{ risk_distribution.counts.Low }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <p class="chart-note">
+                Total risk-classified analyses:
+                {{ risk_distribution.total }}
+            </p>
+
+        </section>
 
 
-            <!-- WELCOME SECTION -->
-            <section class="welcome">
+        <!-- ANALYSIS TOOLS -->
+        <section class="analysis-section" id="analysis">
 
-                <div>
-                    <p class="tagline">AI POWERED DIGITAL FORENSICS</p>
+            <div class="section-heading">
+                <h2>Analysis Tools</h2>
+                <p>Select a module to get started.</p>
+            </div>
 
-                    <h2>Analyze. Detect. <span>Discover.</span></h2>
+            <div class="cards">
+
+                <div class="card">
+
+                    <div class="card-icon">T</div>
+
+                    <h3>Text Analysis</h3>
 
                     <p>
-                        Analyze suspicious digital content using
-                        intelligent analysis tools and file
-                        integrity verification.
+                        Analyze suspicious messages and text
+                        for potentially harmful indicators.
                     </p>
+
+                    <a href="/text-analysis" class="card-button">
+                        Open Text Analysis
+                    </a>
+
                 </div>
 
-            </section>
 
+                <div class="card">
 
-            <!-- DASHBOARD STATISTICS -->
-            <section class="stats-section">
+                    <div class="card-icon">U</div>
 
-                <div class="stat-card">
-                    <h3>Total Analyses</h3>
-                    <p>{{ stats.total }}</p>
+                    <h3>URL Analysis</h3>
+
+                    <p>
+                        Examine URLs for suspicious patterns
+                        and possible security risks.
+                    </p>
+
+                    <a href="/url-analysis" class="card-button">
+                        Open URL Analysis
+                    </a>
+
                 </div>
 
-                <div class="stat-card">
-                    <h3>High Risk</h3>
-                    <p>{{ stats.high }}</p>
+
+                <div class="card">
+
+                    <div class="card-icon">F</div>
+
+                    <h3>File Analysis</h3>
+
+                    <p>
+                        Inspect file metadata, generate SHA-256
+                        hashes and verify file integrity against
+                        saved references.
+                    </p>
+
+                    <a href="/file-analysis" class="card-button">
+                        Open File Analysis
+                    </a>
+
                 </div>
 
-                <div class="stat-card">
-                    <h3>Medium Risk</h3>
-                    <p>{{ stats.medium }}</p>
-                </div>
+            </div>
 
-                <div class="stat-card">
-                    <h3>Low Risk</h3>
-                    <p>{{ stats.low }}</p>
-                </div>
-
-            </section>
+        </section>
 
 
-            <!-- ANALYSIS TOOLS -->
-            <section class="analysis-section" id="analysis">
+        <!-- RECENT ACTIVITY -->
+        <section class="dashboard-panel recent-panel">
+
+            <div class="recent-heading">
 
                 <div class="section-heading">
-                    <h2>Analysis Tools</h2>
-                    <p>Select a module to get started.</p>
+                    <h2>Recent Activity</h2>
+                    <p>Your latest five analysis records.</p>
                 </div>
-
-                <div class="cards">
-
-                    <!-- TEXT ANALYSIS -->
-                    <div class="card">
-
-                        <div class="card-icon">T</div>
-
-                        <h3>Text Analysis</h3>
-
-                        <p>
-                            Analyze suspicious messages and text
-                            for potentially harmful indicators.
-                        </p>
-
-                        <a href="/text-analysis" class="card-button">
-                            Open Text Analysis
-                        </a>
-
-                    </div>
-
-
-                    <!-- URL ANALYSIS -->
-                    <div class="card">
-
-                        <div class="card-icon">U</div>
-
-                        <h3>URL Analysis</h3>
-
-                        <p>
-                            Examine URLs for suspicious patterns
-                            and possible security risks.
-                        </p>
-
-                        <a href="/url-analysis" class="card-button">
-                            Open URL Analysis
-                        </a>
-
-                    </div>
-
-
-                    <!-- FILE ANALYSIS -->
-                    <div class="card">
-
-                        <div class="card-icon">F</div>
-
-                        <h3>File Analysis</h3>
-
-                        <p>
-                            Inspect file metadata, generate SHA-256
-                            hashes and verify file integrity against
-                            saved references.
-                        </p>
-
-                        <a href="/file-analysis" class="card-button">
-                            Open File Analysis
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ANALYSIS HISTORY -->
-            <section class="about">
-
-                <h2>Analysis History</h2>
-
-                <p>
-                    View previously completed Text, URL and File
-                    Analysis records and download PDF reports.
-                </p>
 
                 <a href="/history" class="card-button">
-                    View Analysis History
+                    View All Records
                 </a>
 
-            </section>
+            </div>
 
 
-            <!-- ABOUT PROJECT -->
-            <section class="about" id="about">
+            {% if recent_records %}
 
-                <h2>About TruthScan AI</h2>
+            <div class="recent-table-wrapper">
 
-                <p>
-                    TruthScan AI is a cybersecurity and digital
-                    forensics project designed to analyze
-                    suspicious digital information, identify
-                    potentially harmful indicators, generate
-                    SHA-256 hashes and verify file integrity.
-                </p>
+                <table class="recent-table">
 
-            </section>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Analysis Type</th>
+                            <th>Risk Level</th>
+                            <th>Date</th>
+                            <th>Report</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in recent_records %}
+
+                        <tr>
+
+                            <td>#{{ record.id }}</td>
+
+                            <td>{{ record.analysis_type }}</td>
+
+                            <td>
+                                {% if record.risk_level == "High" %}
+                                    <span class="risk-badge high-badge">High</span>
+                                {% elif record.risk_level == "Medium" %}
+                                    <span class="risk-badge medium-badge">Medium</span>
+                                {% elif record.risk_level == "Low" %}
+                                    <span class="risk-badge low-badge">Low</span>
+                                {% else %}
+                                    <span class="risk-badge unknown-badge">Not applicable</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ record.created_at }}</td>
+
+                            <td>
+                                <a href="{{ url_for('download_report', record_id=record.id) }}"
+                                   class="report-link">
+                                    Download
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-activity">
+                <h3>No Recent Activity</h3>
+                <p>Complete your first analysis to see records here.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
 
 
-            <!-- FOOTER -->
-            <footer>
-                <p>© 2026 TruthScan AI | College Project</p>
-            </footer>
+        <!-- HISTORY -->
+        <section class="about">
 
-        </main>
+            <h2>Analysis History</h2>
 
-    </div>
+            <p>
+                View previously completed Text, URL and File
+                Analysis records and download PDF reports.
+            </p>
+
+            <a href="/history" class="card-button">
+                View Analysis History
+            </a>
+
+        </section>
+
+
+        <!-- ABOUT -->
+        <section class="about" id="about">
+
+            <h2>About TruthScan AI</h2>
+
+            <p>
+                TruthScan AI is a cybersecurity and digital
+                forensics project designed to analyze
+                suspicious digital information, identify
+                potentially harmful indicators, generate
+                SHA-256 hashes and verify file integrity.
+            </p>
+
+        </section>
+
+
+        <footer>
+            <p>© 2026 TruthScan AI | College Project</p>
+        </footer>
+
+    </main>
+
+</div>
 
 </body>
 </html>

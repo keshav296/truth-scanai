@@ -18,13 +18,11 @@ from reportlab.platypus import (
 
 def generate_report(record):
 
-    # Create reports folder
     os.makedirs("reports", exist_ok=True)
 
     filename = f"TruthScan_Report_{record['id']}.pdf"
     filepath = os.path.join("reports", filename)
 
-    # Create PDF document
     document = SimpleDocTemplate(
         filepath,
         pagesize=A4,
@@ -53,7 +51,6 @@ def generate_report(record):
         spaceAfter=8
     )
 
-    # Safely convert database JSON into dictionary
     result_data = record.get("result_data", {})
 
     if isinstance(result_data, str):
@@ -64,7 +61,6 @@ def generate_report(record):
 
     story = []
 
-    # Report heading
     story.append(Paragraph("TRUTHSCAN AI", title_style))
 
     story.append(Paragraph(
@@ -74,14 +70,25 @@ def generate_report(record):
 
     story.append(Spacer(1, 15))
 
-    # Analysis details
+    # GENERAL DETAILS
     details = [
         ["Report ID", str(record["id"])],
         ["Analysis Type", str(record["analysis_type"])],
-        ["Date and Time", str(record["created_at"])],
-        ["Risk Score", str(record["risk_score"]) + "/100"],
-        ["Risk Level", str(record["risk_level"])]
+        ["Date and Time", str(record["created_at"])]
     ]
+
+    # Show risk details only for text and URL analysis
+    if record["analysis_type"] in ["Text Analysis", "URL Analysis"]:
+
+        details.append([
+            "Risk Score",
+            str(record["risk_score"]) + "/100"
+        ])
+
+        details.append([
+            "Risk Level",
+            str(record["risk_level"])
+        ])
 
     table = Table(
         details,
@@ -98,11 +105,8 @@ def generate_report(record):
 
     story.append(table)
 
-    # Input details
-    story.append(Paragraph(
-        "Input Details",
-        heading_style
-    ))
+    # INPUT DETAILS
+    story.append(Paragraph("Input Details", heading_style))
 
     input_text = str(record["input_data"])
 
@@ -113,12 +117,39 @@ def generate_report(record):
         .replace(">", "&gt;")
     )
 
-    story.append(Paragraph(
-        input_text,
-        styles["BodyText"]
-    ))
+    story.append(Paragraph(input_text, styles["BodyText"]))
 
-    # Detected indicators
+    # FILE METADATA
+    if record["analysis_type"] == "File Analysis":
+
+        story.append(Paragraph(
+            "File Metadata",
+            heading_style
+        ))
+
+        metadata = [
+            ["File Name", str(result_data.get("filename", "N/A"))],
+            ["Extension", str(result_data.get("extension", "N/A"))],
+            ["File Size", str(result_data.get("file_size", "N/A")) + " bytes"],
+            ["Estimated MIME Type", str(result_data.get("mime_type", "N/A"))]
+        ]
+
+        metadata_table = Table(
+            metadata,
+            colWidths=[55 * mm, 100 * mm]
+        )
+
+        metadata_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (0, -1),
+             colors.HexColor("#DCEEF7")),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("PADDING", (0, 0), (-1, -1), 8),
+            ("VALIGN", (0, 0), (-1, -1), "TOP")
+        ]))
+
+        story.append(metadata_table)
+
+    # DETECTED INDICATORS
     story.append(Paragraph(
         "Detected Indicators",
         heading_style
@@ -128,18 +159,12 @@ def generate_report(record):
 
     if indicators:
 
-        indicator_rows = [
-            ["Category", "Indicator"]
-        ]
+        indicator_rows = [["Category", "Indicator"]]
 
         for item in indicators:
-
-            category = str(item.get("category", ""))
-            keyword = str(item.get("keyword", ""))
-
             indicator_rows.append([
-                category,
-                keyword
+                str(item.get("category", "")),
+                str(item.get("keyword", ""))
             ])
 
         indicator_table = Table(
@@ -158,13 +183,12 @@ def generate_report(record):
         story.append(indicator_table)
 
     else:
-
         story.append(Paragraph(
             "No configured indicators detected.",
             styles["BodyText"]
         ))
 
-    # SHA-256 hash for file analysis
+    # SHA-256 HASH
     if "sha256" in result_data:
 
         story.append(Paragraph(
@@ -177,14 +201,13 @@ def generate_report(record):
             styles["Code"]
         ))
 
-    # Disclaimer
+    # DISCLAIMER
     story.append(Spacer(1, 25))
 
     story.append(Paragraph(
-        "Disclaimer: This report contains automated, "
-        "rule-based analysis results. The risk score is "
-        "an indicator and does not confirm fraud or "
-        "malicious activity.",
+        "Disclaimer: Automated analysis results are indicators "
+        "and do not independently confirm fraud or malicious activity. "
+        "File metadata and hash values do not establish file safety.",
         styles["Italic"]
     ))
 
@@ -195,7 +218,6 @@ def generate_report(record):
         styles["Normal"]
     ))
 
-    # Generate PDF
     document.build(story)
 
     return filepath
