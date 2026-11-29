@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>URL Analysis | TruthScan AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="main-content">
+
+        <header class="topbar">
+            <h2>TruthScan AI</h2>
+            <a href="/">Back to Dashboard</a>
+        </header>
+
+        <section class="welcome">
+            <h1>URL Analysis</h1>
+            <p>Check URLs for suspicious patterns and possible security risks.</p>
+        </section>
+
+        <section class="analysis-section">
+
+            <form method="POST" action="/url-analysis">
+
+                <label for="url">Enter URL to analyze:</label>
+
+                <input
+                    type="text"
+                    id="url"
+                    name="url"
+                    placeholder="https://example.com"
+                    required
+                >
+
+                <button type="submit">Analyze URL</button>
+
+            </form>
+
+        </section>
+
+        {% if result %}
+
+        <section class="result-section">
+
+            <h2>URL Analysis Result</h2>
+
+            <p>
+                <strong>Risk Score:</strong>
+                {{ result.risk_score }}/100
+            </p>
+
+            <p>
+                <strong>Risk Level:</strong>
+                {{ result.risk_level }}
+            </p>
+
+            <p>{{ result.message }}</p>
+
+            <h3>Detected Indicators</h3>
+
+            {% if result.indicators %}
+
+                <ul>
+                    {% for item in result.indicators %}
+                    <li>
+                        {{ item.category }} — {{ item.keyword }}
+                    </li>
+                    {% endfor %}
+                </ul>
+
+            {% else %}
+
+                <p>No configured indicators detected.</p>
+
+            {% endif %}
+
+            <p>
+                <small>
+                    Note: This score is a rule-based indicator,
+                    not a confirmed probability of fraud.
+                </small>
+            </p>
+
+        </section>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

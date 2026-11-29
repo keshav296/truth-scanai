@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TruthScan AI | Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>TruthScan <span>AI</span></h2>
+                <p>Digital Forensics System</p>
+            </div>
+
+            <nav>
+                <a href="/" class="active">Dashboard</a>
+                <a href="/text-analysis">Text Analysis</a>
+                <a href="/url-analysis">URL Analysis</a>
+                <a href="/file-analysis">File Analysis</a>
+                <a href="/history">Analysis History</a>
+                <a href="#about">About Project</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>TruthScan AI</p>
+                <small>College Project 2026</small>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="topbar">
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your digital investigation workspace.</p>
+                </div>
+
+                <div class="status">
+                    <span class="status-dot"></span>
+                    System Online
+                </div>
+
+            </header>
+
+
+            <!-- WELCOME SECTION -->
+            <section class="welcome">
+
+                <div>
+                    <p class="tagline">AI POWERED DIGITAL FORENSICS</p>
+
+                    <h2>Analyze. Detect. <span>Discover.</span></h2>
+
+                    <p>
+                        Analyze suspicious digital content using
+                        intelligent analysis tools and file
+                        integrity verification.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- DASHBOARD STATISTICS -->
+            <section class="stats-section">
+
+                <div class="stat-card">
+                    <h3>Total Analyses</h3>
+                    <p>{{ stats.total }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>High Risk</h3>
+                    <p>{{ stats.high }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Medium Risk</h3>
+                    <p>{{ stats.medium }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Low Risk</h3>
+                    <p>{{ stats.low }}</p>
+                </div>
+
+            </section>
+
+
+            <!-- ANALYSIS TOOLS -->
+            <section class="analysis-section" id="analysis">
+
+                <div class="section-heading">
+                    <h2>Analysis Tools</h2>
+                    <p>Select a module to get started.</p>
+                </div>
+
+                <div class="cards">
+
+                    <!-- TEXT ANALYSIS -->
+                    <div class="card">
+
+                        <div class="card-icon">T</div>
+
+                        <h3>Text Analysis</h3>
+
+                        <p>
+                            Analyze suspicious messages and text
+                            for potentially harmful indicators.
+                        </p>
+
+                        <a href="/text-analysis" class="card-button">
+                            Open Text Analysis
+                        </a>
+
+                    </div>
+
+
+                    <!-- URL ANALYSIS -->
+                    <div class="card">
+
+                        <div class="card-icon">U</div>
+
+                        <h3>URL Analysis</h3>
+
+                        <p>
+                            Examine URLs for suspicious patterns
+                            and possible security risks.
+                        </p>
+
+                        <a href="/url-analysis" class="card-button">
+                            Open URL Analysis
+                        </a>
+
+                    </div>
+
+
+                    <!-- FILE ANALYSIS -->
+                    <div class="card">
+
+                        <div class="card-icon">F</div>
+
+                        <h3>File Analysis</h3>
+
+                        <p>
+                            Inspect file metadata, generate SHA-256
+                            hashes and verify file integrity against
+                            saved references.
+                        </p>
+
+                        <a href="/file-analysis" class="card-button">
+                            Open File Analysis
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ANALYSIS HISTORY -->
+            <section class="about">
+
+                <h2>Analysis History</h2>
+
+                <p>
+                    View previously completed Text, URL and File
+                    Analysis records and download PDF reports.
+                </p>
+
+                <a href="/history" class="card-button">
+                    View Analysis History
+                </a>
+
+            </section>
+
+
+            <!-- ABOUT PROJECT -->
+            <section class="about" id="about">
+
+                <h2>About TruthScan AI</h2>
+
+                <p>
+                    TruthScan AI is a cybersecurity and digital
+                    forensics project designed to analyze
+                    suspicious digital information, identify
+                    potentially harmful indicators, generate
+                    SHA-256 hashes and verify file integrity.
+                </p>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer>
+                <p>© 2026 TruthScan AI | College Project</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Analysis | TruthScan AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="main-content">
+        <header class="topbar">
+            <h2>TruthScan AI</h2>
+            <a href="/">Back to Dashboard</a>
+        </header>
+
+        <section class="welcome">
+            <h1>Text Analysis</h1>
+            <p>Check suspicious messages and identify possible phishing indicators.</p>
+        </section>
+
+        <section class="analysis-section">
+            <form method="POST" action="/text-analysis">
+                <label for="user_text">Enter text to analyze:</label>
+
+                <textarea
+                    id="user_text"
+                    name="user_text"
+                    rows="8"
+                    placeholder="Paste your suspicious message here..."
+                    required
+                ></textarea>
+
+                <button type="submit">Analyze Text</button>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="result-section">
+            <h2>Analysis Result</h2>
+
+            <p><strong>Risk Score:</strong> {{ result.risk_score }}/100</p>
+            <p><strong>Risk Level:</strong> {{ result.risk_level }}</p>
+            <p>{{ result.message }}</p>
+
+            <h3>Detected Indicators</h3>
+
+            {% if result.indicators %}
+                <ul>
+                    {% for item in result.indicators %}
+                    <li>
+                        {{ item.category }} — {{ item.keyword }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No configured indicators detected.</p>
+            {% endif %}
+
+            <p><small>Note: This score is a rule-based indicator, not a confirmed probability of fraud.</small></p>
+        </section>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

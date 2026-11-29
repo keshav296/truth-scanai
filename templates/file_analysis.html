@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Analysis | TruthScan AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="main-content">
+
+    <header class="topbar">
+        <h2>TruthScan AI</h2>
+        <a href="/">Back to Dashboard</a>
+    </header>
+
+    <section class="welcome">
+        <h1>File Analysis</h1>
+        <p>Inspect file metadata, generate SHA-256 hashes and verify file integrity.</p>
+    </section>
+
+    <section class="analysis-section">
+        <h2>Upload File</h2>
+
+        <form method="POST" action="/file-analysis" enctype="multipart/form-data">
+
+            <label for="file">Select a file:</label>
+            <input type="file" id="file" name="file" required>
+
+            <div class="integrity-actions">
+                <button type="submit" name="action" value="analyze">
+                    Analyze File
+                </button>
+
+                <button type="submit" name="action" value="save_reference">
+                    Save as Reference
+                </button>
+
+                <button type="submit" name="action" value="compare">
+                    Verify Integrity
+                </button>
+            </div>
+        </form>
+    </section>
+
+    {% if result %}
+    <section class="result-section">
+
+        {% if result.error %}
+            <h2>Analysis Error</h2>
+            <p>{{ result.error }}</p>
+
+        {% else %}
+            <h2>File Analysis Result</h2>
+
+            <p><strong>File Name:</strong> {{ result.filename }}</p>
+            <p><strong>Extension:</strong> {{ result.extension }}</p>
+            <p><strong>File Size:</strong> {{ result.file_size }} bytes</p>
+            <p><strong>Estimated MIME Type:</strong> {{ result.mime_type }}</p>
+
+            <h3>SHA-256 Hash</h3>
+            <p class="hash-value">{{ result.sha256 }}</p>
+
+            {% if reference_message %}
+                <p class="integrity-success">{{ reference_message }}</p>
+            {% endif %}
+
+            {% if integrity_status == "MATCH" %}
+                <h3 class="integrity-success">MATCH</h3>
+                <p>The uploaded file content matches a saved reference hash.</p>
+
+            {% elif integrity_status == "NO MATCH" %}
+                <h3 class="integrity-warning">NO MATCH</h3>
+                <p>No saved reference with this exact file hash was found.</p>
+            {% endif %}
+
+            <p>{{ result.message }}</p>
+
+            <p>
+                <small>
+                    SHA-256 identifies file content. A matching hash is strong
+                    evidence that the content is unchanged, but it does not
+                    prove that the file is safe.
+                </small>
+            </p>
+        {% endif %}
+
+    </section>
+    {% endif %}
+
+</div>
+</body>
+</html>

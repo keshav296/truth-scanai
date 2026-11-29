@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis History | TruthScan AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h2>TruthScan AI</h2>
+                <p>Digital Forensics System</p>
+            </div>
+
+            <a href="/">Back to Dashboard</a>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome">
+
+            <p class="tagline">DIGITAL FORENSICS RECORDS</p>
+
+            <h1>Analysis History</h1>
+
+            <p>
+                View previous Text, URL and File Analysis reports.
+            </p>
+
+        </section>
+
+
+        <!-- HISTORY RECORDS -->
+        <section class="result-section">
+
+            <h2>Previous Analysis Records</h2>
+
+            {% if records %}
+
+                {% for record in records %}
+
+                    <div class="history-item">
+
+                        <h3>
+                            {{ record.analysis_type }}
+                        </h3>
+
+                        <p>
+                            <strong>Report ID:</strong>
+                            {{ record.id }}
+                        </p>
+
+                        <p>
+                            <strong>Input Details:</strong>
+                            {{ record.input_data }}
+                        </p>
+
+                        <p>
+                            <strong>Risk Score:</strong>
+                            {{ record.risk_score }}/100
+                        </p>
+
+                        <p>
+                            <strong>Risk Level:</strong>
+                            {{ record.risk_level }}
+                        </p>
+
+                        <p>
+                            <strong>Analysis Date:</strong>
+                            {{ record.created_at }}
+                        </p>
+
+                        <!-- DOWNLOAD PDF BUTTON -->
+                        <a
+                            href="{{ url_for('download_report', record_id=record.id) }}"
+                            class="card-button">
+                            Download PDF Report
+                        </a>
+
+                    </div>
+
+                    <hr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="history-item">
+
+                    <h3>No Previous History</h3>
+
+                    <p>
+                        No analysis records are available yet.
+                        Complete a Text, URL or File Analysis
+                        to create your first record.
+                    </p>
+
+                    <a href="/" class="card-button">
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© 2026 TruthScan AI | College Project</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
