@@ -1,18 +1,33 @@
 
+import os
 import sqlite3
 import json
 from pathlib import Path
 from datetime import datetime
 
-# Fixed database location based on this file's location
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if os.environ.get("VERCEL") and not DATABASE_URL:
+    raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database on Vercel.")
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE = BASE_DIR / "truthscan.db"
 
-# Permanent backup folder
 BACKUP_DIR = BASE_DIR / "database_backups"
 
 
+def _execute(cursor, query, parameters=()):
+    if DATABASE_URL:
+        query = query.replace("?", "%s")
+    cursor.execute(query, parameters)
+
+
 def get_connection():
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+
     connection = sqlite3.connect(str(DATABASE), timeout=30)
     connection.row_factory = sqlite3.Row
     return connection
@@ -21,7 +36,7 @@ def get_connection():
 def create_backup(backup_type="before_change"):
     """Create a safe SQLite backup."""
 
-    if not DATABASE.exists():
+    if DATABASE_URL or not DATABASE.exists():
         return None
 
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -44,7 +59,7 @@ def create_backup(backup_type="before_change"):
 def create_daily_backup():
     """Create one backup per day without overwriting old backups."""
 
-    if not DATABASE.exists():
+    if DATABASE_URL or not DATABASE.exists():
         return None
 
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -70,16 +85,22 @@ def create_daily_backup():
 def initialize_db():
     """Create missing tables without deleting existing records."""
 
-    DATABASE.parent.mkdir(parents=True, exist_ok=True)
+    if not DATABASE_URL:
+        DATABASE.parent.mkdir(parents=True, exist_ok=True)
 
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
+        id_definition = (
+            "BIGSERIAL PRIMARY KEY"
+            if DATABASE_URL
+            else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        )
 
-        cursor.execute("""
+        cursor.execute(f"""
             CREATE TABLE IF NOT EXISTS analysis_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_definition},
                 analysis_type TEXT,
                 input_data TEXT,
                 risk_score INTEGER,
@@ -89,9 +110,9 @@ def initialize_db():
             )
         """)
 
-        cursor.execute("""
+        cursor.execute(f"""
             CREATE TABLE IF NOT EXISTS file_references (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_definition},
                 filename TEXT,
                 sha256 TEXT UNIQUE,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -103,7 +124,8 @@ def initialize_db():
     finally:
         connection.close()
 
-    create_daily_backup()
+    if not DATABASE_URL:
+        create_daily_backup()
 
 
 def save_analysis(analysis_type, input_data, result):
@@ -116,7 +138,7 @@ def save_analysis(analysis_type, input_data, result):
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
+        _execute(cursor, """
             INSERT INTO analysis_history
             (analysis_type, input_data, risk_score, risk_level, result_data)
             VALUES (?, ?, ?, ?, ?)
@@ -161,7 +183,7 @@ def get_recent_history(limit=5):
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
+        _execute(cursor, """
             SELECT id, analysis_type, input_data,
                    risk_score, risk_level, created_at
             FROM analysis_history
@@ -181,26 +203,26 @@ def get_statistics():
     try:
         cursor = connection.cursor()
 
-        cursor.execute("SELECT COUNT(*) FROM analysis_history")
-        total = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) AS count FROM analysis_history")
+        total = cursor.fetchone()["count"]
 
         cursor.execute("""
-            SELECT COUNT(*) FROM analysis_history
+            SELECT COUNT(*) AS count FROM analysis_history
             WHERE risk_level = 'High'
         """)
-        high = cursor.fetchone()[0]
+        high = cursor.fetchone()["count"]
 
         cursor.execute("""
-            SELECT COUNT(*) FROM analysis_history
+            SELECT COUNT(*) AS count FROM analysis_history
             WHERE risk_level = 'Medium'
         """)
-        medium = cursor.fetchone()[0]
+        medium = cursor.fetchone()["count"]
 
         cursor.execute("""
-            SELECT COUNT(*) FROM analysis_history
+            SELECT COUNT(*) AS count FROM analysis_history
             WHERE risk_level = 'Low'
         """)
-        low = cursor.fetchone()[0]
+        low = cursor.fetchone()["count"]
 
         return {
             "total": total,
@@ -220,7 +242,7 @@ def get_risk_distribution():
         cursor = connection.cursor()
 
         cursor.execute("""
-            SELECT risk_level, COUNT(*)
+            SELECT risk_level, COUNT(*) AS count
             FROM analysis_history
             WHERE analysis_type IN ('Text Analysis', 'URL Analysis')
             AND risk_level IN ('High', 'Medium', 'Low')
@@ -235,8 +257,8 @@ def get_risk_distribution():
             "Low": 0
         }
 
-        for level, count in rows:
-            distribution[level] = count
+        for row in rows:
+            distribution[row["risk_level"]] = row["count"]
 
         total = sum(distribution.values())
 
@@ -261,7 +283,7 @@ def get_record(record_id):
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
+        _execute(cursor,
             "SELECT * FROM analysis_history WHERE id = ?",
             (record_id,)
         )
@@ -282,10 +304,11 @@ def save_file_reference(filename, sha256):
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
-            INSERT OR IGNORE INTO file_references
+        _execute(cursor, """
+            INSERT INTO file_references
             (filename, sha256)
             VALUES (?, ?)
+            ON CONFLICT (sha256) DO NOTHING
         """, (filename, sha256))
 
         saved = cursor.rowcount > 0
@@ -307,7 +330,7 @@ def check_file_reference(sha256):
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
+        _execute(cursor, """
             SELECT * FROM file_references
             WHERE sha256 = ?
         """, (sha256,))

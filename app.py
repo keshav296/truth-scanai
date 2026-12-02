@@ -235,10 +235,10 @@ def download_report(record_id):
     if not record:
         abort(404)
 
-    filepath = generate_report(record)
+    report = generate_report(record)
 
     return send_file(
-        filepath,
+        report,
         as_attachment=True,
         download_name=f"TruthScan_Report_{record_id}.pdf",
         mimetype="application/pdf"

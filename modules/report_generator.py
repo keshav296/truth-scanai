@@ -1,5 +1,5 @@
 
-import os
+import io
 import json
 
 from reportlab.lib import colors
@@ -18,13 +18,10 @@ from reportlab.platypus import (
 
 def generate_report(record):
 
-    os.makedirs("reports", exist_ok=True)
-
-    filename = f"TruthScan_Report_{record['id']}.pdf"
-    filepath = os.path.join("reports", filename)
+    report = io.BytesIO()
 
     document = SimpleDocTemplate(
-        filepath,
+        report,
         pagesize=A4,
         rightMargin=20 * mm,
         leftMargin=20 * mm,
@@ -220,4 +217,5 @@ def generate_report(record):
 
     document.build(story)
 
-    return filepath
+    report.seek(0)
+    return report
