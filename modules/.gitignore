@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# Database and backups
+truthscan.db
+*.db
+database_backups/
+
+# Generated reports
+reports/*
+!reports/.gitkeep
+
+# Uploads and temporary files
+uploads/
+temp/
+*.tmp
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Analysis | TruthScan AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="main-content">
+    <header class="topbar">
+        <h2>TruthScan AI</h2>
+        <a href="/">Back to Dashboard</a>
+    </header>
+
+    <section class="welcome">
+        <h1>Photo Analysis</h1>
+        <p>Inspect JPG and PNG images using metadata extraction, EXIF inspection, SHA-256 hashing and JPEG recompression comparison.</p>
+    </section>
+
+    <section class="analysis-section photo-upload-panel">
+        <h2>Upload Photo</h2>
+        <form method="POST" action="/photo-analysis" enctype="multipart/form-data">
+            <label for="photo">Select JPG or PNG (maximum 16 MB):</label>
+            <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+            <button type="submit">Analyze Photo</button>
+        </form>
+    </section>
+
+    {% if result %}
+    <section class="result-section photo-result">
+        {% if result.error %}
+            <h2>Analysis Error</h2>
+            <p>{{ result.error }}</p>
+        {% else %}
+            <h2>Photo Analysis Result</h2>
+            <div class="photo-result-grid">
+                <p><strong>File Name:</strong> {{ result.filename }}</p>
+                <p><strong>Detected Format:</strong> {{ result.format }}</p>
+                <p><strong>File Size:</strong> {{ result.file_size }} bytes</p>
+                <p><strong>Dimensions:</strong> {{ result.width }} × {{ result.height }} pixels</p>
+                <p><strong>EXIF Fields:</strong> {{ result.exif_count }}</p>
+                <p><strong>Extension Matches:</strong> {{ "Yes" if result.extension_matches_format else "No" }}</p>
+            </div>
+
+            <h3>SHA-256 Hash</h3>
+            <p class="hash-value">{{ result.sha256 }}</p>
+
+            <h3>Forensic Assessment</h3>
+            <p><strong>AI-Generated Photo:</strong> {{ result.ai_generated_assessment }}</p>
+            <p><strong>Edited Photo:</strong> {{ result.editing_assessment }}</p>
+
+            <h3>ELA Comparison</h3>
+            <p><strong>Status:</strong> {{ result.ela.status }}</p>
+            {% if result.ela.mean_difference is not none %}
+                <p><strong>Mean Pixel Difference:</strong> {{ result.ela.mean_difference }}</p>
+            {% endif %}
+            <p>{{ result.ela.explanation }}</p>
+
+            <h3>Detected Indicators</h3>
+            {% if result.indicators %}
+                <ul class="photo-indicator-list">
+                    {% for item in result.indicators %}
+                        <li><strong>{{ item.category }}:</strong> {{ item.keyword }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No configured indicators were found.</p>
+            {% endif %}
+
+            <h3>EXIF Metadata</h3>
+            {% if result.exif %}
+                <div class="photo-exif-table-wrap">
+                    <table class="photo-exif-table">
+                        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+                        <tbody>
+                        {% for key, value in result.exif.items() %}
+                            <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No EXIF metadata was found. This alone does not indicate editing or AI generation.</p>
+            {% endif %}
+
+            <p class="photo-disclaimer">{{ result.message }}</p>
+            <p class="photo-disclaimer">Important: This model-free tool cannot reliably classify AI-generated images or prove image manipulation. ELA and metadata are supporting clues only.</p>
+            <a href="/history" class="card-button">View Analysis History / PDF Report</a>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+</body>
+</html>

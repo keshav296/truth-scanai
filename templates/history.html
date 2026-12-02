@@ -14,117 +14,280 @@
 
 <body>
 
-    <div class="main-content">
+<div class="main-content">
 
-        <!-- HEADER -->
-        <header class="topbar">
+    <!-- HEADER -->
+    <header class="topbar">
 
+        <div>
+            <h2>TruthScan AI</h2>
+            <p>Digital Forensics System</p>
+        </div>
+
+        <a href="/">Back to Dashboard</a>
+
+    </header>
+
+
+    <!-- WELCOME -->
+    <section class="welcome">
+
+        <p class="tagline">DIGITAL FORENSICS RECORDS</p>
+
+        <h1>Analysis History</h1>
+
+        <p>
+            Search, filter and download previous analysis reports.
+        </p>
+
+    </section>
+
+
+    <!-- SEARCH AND FILTER -->
+    <section class="history-filter-panel">
+
+        <div class="history-filter-heading">
             <div>
-                <h2>TruthScan AI</h2>
-                <p>Digital Forensics System</p>
+                <h2>Search & Filter Records</h2>
+                <p>Find records using the options below.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('history') }}"
+              method="GET"
+              class="history-filter-form">
+
+            <div class="filter-field search-field">
+                <label for="search">Search</label>
+
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    placeholder="Search input details..."
+                    value="{{ search_query }}"
+                    maxlength="200">
             </div>
 
-            <a href="/">Back to Dashboard</a>
 
-        </header>
+            <div class="filter-field">
+
+                <label for="analysis_type">Analysis Type</label>
+
+                <select id="analysis_type" name="analysis_type">
+
+                    <option value="">All Types</option>
+
+                    <option value="Text Analysis"
+                        {% if selected_type == "Text Analysis" %}selected{% endif %}>
+                        Text Analysis
+                    </option>
+
+                    <option value="URL Analysis"
+                        {% if selected_type == "URL Analysis" %}selected{% endif %}>
+                        URL Analysis
+                    </option>
+
+                    <option value="File Analysis"
+                        {% if selected_type == "File Analysis" %}selected{% endif %}>
+                        File Analysis
+                    </option>
+
+                    <option value="Photo Analysis"
+                        {% if selected_type == "Photo Analysis" %}selected{% endif %}>
+                        Photo Analysis
+                    </option>
+
+                </select>
+
+            </div>
 
 
-        <!-- WELCOME SECTION -->
-        <section class="welcome">
+            <div class="filter-field">
 
-            <p class="tagline">DIGITAL FORENSICS RECORDS</p>
+                <label for="risk_level">Risk Level</label>
 
-            <h1>Analysis History</h1>
+                <select id="risk_level" name="risk_level">
 
-            <p>
-                View previous Text, URL and File Analysis reports.
-            </p>
+                    <option value="">All Risk Levels</option>
 
-        </section>
+                    <option value="High"
+                        {% if selected_risk == "High" %}selected{% endif %}>
+                        High
+                    </option>
+
+                    <option value="Medium"
+                        {% if selected_risk == "Medium" %}selected{% endif %}>
+                        Medium
+                    </option>
+
+                    <option value="Low"
+                        {% if selected_risk == "Low" %}selected{% endif %}>
+                        Low
+                    </option>
+
+                    <option value="Unknown"
+                        {% if selected_risk == "Unknown" %}selected{% endif %}>
+                        Not Applicable
+                    </option>
+
+                </select>
+
+            </div>
 
 
-        <!-- HISTORY RECORDS -->
-        <section class="result-section">
+            <div class="filter-field">
 
-            <h2>Previous Analysis Records</h2>
+                <label for="date_from">Date From</label>
 
-            {% if records %}
+                <input
+                    type="date"
+                    id="date_from"
+                    name="date_from"
+                    value="{{ date_from }}">
+            </div>
 
-                {% for record in records %}
 
-                    <div class="history-item">
+            <div class="filter-field">
 
-                        <h3>
-                            {{ record.analysis_type }}
-                        </h3>
+                <label for="date_to">Date To</label>
 
-                        <p>
-                            <strong>Report ID:</strong>
-                            {{ record.id }}
-                        </p>
+                <input
+                    type="date"
+                    id="date_to"
+                    name="date_to"
+                    value="{{ date_to }}">
+            </div>
 
-                        <p>
-                            <strong>Input Details:</strong>
-                            {{ record.input_data }}
-                        </p>
 
-                        <p>
-                            <strong>Risk Score:</strong>
-                            {{ record.risk_score }}/100
-                        </p>
+            <div class="filter-actions">
 
-                        <p>
-                            <strong>Risk Level:</strong>
-                            {{ record.risk_level }}
-                        </p>
+                <button type="submit" class="filter-button">
+                    Apply Filters
+                </button>
 
-                        <p>
-                            <strong>Analysis Date:</strong>
-                            {{ record.created_at }}
-                        </p>
+                <a href="{{ url_for('history') }}"
+                   class="clear-filter-button">
+                    Clear Filters
+                </a>
 
-                        <!-- DOWNLOAD PDF BUTTON -->
-                        <a
-                            href="{{ url_for('download_report', record_id=record.id) }}"
-                            class="card-button">
-                            Download PDF Report
-                        </a>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- RECORD COUNT -->
+    <section class="history-count">
+
+        <div>
+            <h3>Showing {{ filtered_count }} of {{ total_records }} Records</h3>
+            <p>Filtered analysis history</p>
+        </div>
+
+    </section>
+
+
+    <!-- HISTORY RECORDS -->
+    <section class="result-section">
+
+        <h2>Previous Analysis Records</h2>
+
+        {% if records %}
+
+            {% for record in records %}
+
+                <div class="history-item history-record">
+
+                    <div class="history-record-heading">
+
+                        <h3>{{ record.analysis_type }}</h3>
+
+                        <span class="history-id">
+                            Report #{{ record.id }}
+                        </span>
 
                     </div>
 
-                    <hr>
-
-                {% endfor %}
-
-            {% else %}
-
-                <div class="history-item">
-
-                    <h3>No Previous History</h3>
-
                     <p>
-                        No analysis records are available yet.
-                        Complete a Text, URL or File Analysis
-                        to create your first record.
+                        <strong>Input Details:</strong>
+                        {{ record.input_data }}
                     </p>
 
-                    <a href="/" class="card-button">
-                        Back to Dashboard
+                    <p>
+                        <strong>Risk Score:</strong>
+                        {% if record.analysis_type in ["File Analysis", "Photo Analysis"] %}
+                            Not Applicable
+                        {% else %}
+                            {{ record.risk_score }}/100
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Risk Level:</strong>
+
+                        {% if record.risk_level == "High" %}
+                            <span class="risk-badge high-badge">High</span>
+
+                        {% elif record.risk_level == "Medium" %}
+                            <span class="risk-badge medium-badge">Medium</span>
+
+                        {% elif record.risk_level == "Low" %}
+                            <span class="risk-badge low-badge">Low</span>
+
+                        {% else %}
+                            <span class="risk-badge unknown-badge">
+                                Not Applicable
+                            </span>
+                        {% endif %}
+
+                    </p>
+
+                    <p>
+                        <strong>Analysis Date:</strong>
+                        {{ record.created_at }}
+                    </p>
+
+                    <a
+                        href="{{ url_for('download_report', record_id=record.id) }}"
+                        class="card-button">
+                        Download PDF Report
                     </a>
 
                 </div>
 
-            {% endif %}
+            {% endfor %}
 
-        </section>
+        {% else %}
+
+            <div class="history-item">
+
+                <h3>No Matching Records Found</h3>
+
+                <p>
+                    No records match your current search or filter settings.
+                    Try changing the filters or clearing them.
+                </p>
+
+                <a href="{{ url_for('history') }}"
+                   class="card-button">
+                    Clear Filters
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
 
 
-        <!-- FOOTER -->
-        <footer>
-            <p>© 2026 TruthScan AI | College Project</p>
-        </footer>
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 TruthScan AI | College Project</p>
+    </footer>
 
-    </div>
+</div>
 
 </body>
 </html>

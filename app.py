@@ -1,8 +1,11 @@
+
 from flask import Flask, render_template, request, send_file, abort
+from datetime import datetime
 
 from modules.text_analysis import analyze_text
 from modules.url_analysis import analyze_url
 from modules.file_analysis import analyze_file
+from modules.image_analysis import analyze_image
 
 from modules.database import (
     initialize_db,
@@ -131,15 +134,95 @@ def file_analysis():
     )
 
 
-# ANALYSIS HISTORY
+# PHOTO ANALYSIS (MODEL-FREE)
+@app.route("/photo-analysis", methods=["GET", "POST"])
+def photo_analysis():
+    result = None
+
+    if request.method == "POST":
+        uploaded_image = request.files.get("photo")
+        result = analyze_image(uploaded_image)
+
+        if result and not result.get("error"):
+            save_analysis("Photo Analysis", result["filename"], result)
+
+    return render_template("photo_analysis.html", result=result)
+
+
+# ANALYSIS HISTORY WITH SEARCH AND FILTERS
 @app.route("/history")
 def history():
 
     records = get_history()
 
+    # Read filter values from URL
+    search_query = request.args.get("search", "").strip()
+    analysis_type = request.args.get("analysis_type", "").strip()
+    risk_level = request.args.get("risk_level", "").strip()
+    date_from = request.args.get("date_from", "").strip()
+    date_to = request.args.get("date_to", "").strip()
+
+    # Validate date values
+    for date_value in [date_from, date_to]:
+        if date_value:
+            try:
+                datetime.strptime(date_value, "%Y-%m-%d")
+            except ValueError:
+                if date_value == date_from:
+                    date_from = ""
+                if date_value == date_to:
+                    date_to = ""
+
+    total_records = len(records)
+
+    filtered_records = []
+
+    for record in records:
+
+        # Search in analysis type and input details
+        if search_query:
+            searchable_text = (
+                str(record["analysis_type"] or "") + " " +
+                str(record["input_data"] or "")
+            ).casefold()
+
+            if search_query.casefold() not in searchable_text:
+                continue
+
+        # Filter by analysis type
+        if analysis_type:
+            if record["analysis_type"] != analysis_type:
+                continue
+
+        # Filter by risk level
+        if risk_level:
+            record_risk = str(record["risk_level"] or "Unknown")
+
+            if record_risk != risk_level:
+                continue
+
+        # Filter by starting date
+        record_date = str(record["created_at"] or "")[:10]
+
+        if date_from and record_date < date_from:
+            continue
+
+        # Filter by ending date
+        if date_to and record_date > date_to:
+            continue
+
+        filtered_records.append(record)
+
     return render_template(
         "history.html",
-        records=records
+        records=filtered_records,
+        total_records=total_records,
+        filtered_count=len(filtered_records),
+        search_query=search_query,
+        selected_type=analysis_type,
+        selected_risk=risk_level,
+        date_from=date_from,
+        date_to=date_to
     )
 
 
