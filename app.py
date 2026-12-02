@@ -240,7 +240,7 @@ def download_report(record_id):
     return send_file(
         report,
         as_attachment=True,
-        download_name=f"TruthScan_Report_{record_id}.pdf",
+        download_name=f"CyberTrace_Report_{record_id}.pdf",
         mimetype="application/pdf"
     )
 
