@@ -1,308 +1,313 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CyberTrace | Dashboard</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="theme-color" content="#071426">
+    <title>CyberTrace | Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body>
+<body class="cyber-dashboard-page">
 
-<div class="dashboard">
+<div class="dashboard cyber-dashboard">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar cyber-sidebar">
 
-        <div class="logo">
-            <h2>CyberTrace </h2>
-            <p>Digital Forensics System</p>
+        <div class="logo cyber-logo">
+            <div class="brand-mark">⌁</div>
+            <h2>Cyber<span>Trace</span></h2>
+            <p>INVESTIGATE. ANALYZE. VERIFY.</p>
         </div>
 
-        <nav>
-            <a href="/" class="active">Dashboard</a>
-            <a href="/text-analysis">Text Analysis</a>
-            <a href="/url-analysis">URL Analysis</a>
-            <a href="/file-analysis">File Analysis</a>
-            <a href="/photo-analysis">Photo Analysis</a>
-            <a href="/history">Analysis History</a>
-            <a href="#about">About Project</a>
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav aria-label="Main navigation">
+            <a href="/" class="active"><span class="nav-icon">▦</span> Dashboard</a>
+            <a href="/text-analysis"><span class="nav-icon">T</span> Text Analysis</a>
+            <a href="/url-analysis"><span class="nav-icon">↗</span> URL Analysis</a>
+            <a href="/file-analysis"><span class="nav-icon">▤</span> File Analysis</a>
+            <a href="/photo-analysis"><span class="nav-icon">▧</span> Photo Analysis</a>
+            <a href="/history"><span class="nav-icon">◷</span> Analysis History</a>
         </nav>
 
-        <div class="sidebar-footer">
-            <p>CyberTrace</p>
-            <small>College Project 2026</small>
+        <div class="sidebar-bottom">
+            <a href="#about"><span class="nav-icon">ⓘ</span> About CyberTrace</a>
+
+            <div class="sidebar-footer">
+                <span class="footer-status-dot"></span>
+                <div>
+                    <strong>CyberTrace</strong>
+                    <small>Digital Forensics Platform</small>
+                </div>
+            </div>
         </div>
 
     </aside>
 
-
     <!-- MAIN CONTENT -->
-    <main class="main-content">
+    <main class="main-content cyber-main">
 
         <!-- HEADER -->
-        <header class="topbar">
+        <header class="topbar cyber-topbar">
 
-            <div>
-                <h1>Dashboard</h1>
-                <p>Welcome to your digital investigation workspace.</p>
+            <div class="topbar-title">
+                <p class="eyebrow">SECURITY WORKSPACE</p>
+                <h1>Dashboard Overview</h1>
+                <p>Monitor analysis activity and review digital evidence.</p>
             </div>
 
-            <div class="status">
+            <div class="topbar-status">
                 <span class="status-dot"></span>
-                System Online
+                <span>System Online</span>
             </div>
 
         </header>
 
+        <!-- WELCOME SECTION -->
+        <section class="welcome cyber-hero">
 
-        <!-- WELCOME -->
-        <section class="welcome">
+            <div class="hero-content">
 
-            <div>
-                <p class="tagline">AI POWERED DIGITAL FORENSICS</p>
+                <p class="tagline">CYBERSECURITY &amp; DIGITAL FORENSICS</p>
 
-                <h2>Analyze. Detect. <span>Discover.</span></h2>
+                <h2>Investigate with <span>CyberTrace.</span></h2>
 
                 <p>
-                    Analyze suspicious digital content using
-                    intelligent analysis tools and file
-                    integrity verification.
+                    Analyze suspicious text, URLs, files and images.
+                    Review indicators, preserve file integrity and
+                    generate investigation reports.
                 </p>
+
+                <div class="hero-actions">
+                    <a href="#analysis" class="hero-button">
+                        Explore analysis tools <span>→</span>
+                    </a>
+
+                    <a href="/history" class="hero-secondary-link">
+                        View investigation history
+                    </a>
+                </div>
+
             </div>
 
-        </section>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-orbit orbit-one"></div>
+                <div class="hero-orbit orbit-two"></div>
+                <div class="hero-shield"><span>⌁</span></div>
+                <div class="hero-glow"></div>
+            </div>
 
+            <div class="hero-grid" aria-hidden="true"></div>
+
+        </section>
 
         <!-- STATISTICS -->
-        <section class="stats-section">
+        <section class="stats-section cyber-stats">
 
-            <div class="stat-card">
+            <article class="stat-card stat-total">
+                <div class="stat-topline">
+                    <span class="stat-icon">▦</span>
+                    <span class="stat-caption">ACTIVITY</span>
+                </div>
                 <h3>Total Analyses</h3>
                 <p>{{ stats.total }}</p>
-            </div>
+                <small>All saved analysis records</small>
+            </article>
 
-            <div class="stat-card">
+            <article class="stat-card stat-high">
+                <div class="stat-topline">
+                    <span class="stat-icon">!</span>
+                    <span class="stat-caption">PRIORITY</span>
+                </div>
                 <h3>High Risk</h3>
                 <p>{{ stats.high }}</p>
-            </div>
+                <small>Records classified as high risk</small>
+            </article>
 
-            <div class="stat-card">
+            <article class="stat-card stat-medium">
+                <div class="stat-topline">
+                    <span class="stat-icon">◇</span>
+                    <span class="stat-caption">REVIEW</span>
+                </div>
                 <h3>Medium Risk</h3>
                 <p>{{ stats.medium }}</p>
-            </div>
+                <small>Records needing closer review</small>
+            </article>
 
-            <div class="stat-card">
+            <article class="stat-card stat-low">
+                <div class="stat-topline">
+                    <span class="stat-icon">✓</span>
+                    <span class="stat-caption">LOWER RISK</span>
+                </div>
                 <h3>Low Risk</h3>
                 <p>{{ stats.low }}</p>
-            </div>
+                <small>Records classified as low risk</small>
+            </article>
 
         </section>
 
+        <!-- RISK DISTRIBUTION + ANALYSIS TOOLS -->
+        <section class="dashboard-grid">
 
-        <!-- RISK DISTRIBUTION -->
-        <section class="dashboard-panel">
+            <section class="dashboard-panel cyber-panel risk-panel">
 
-            <div class="section-heading">
-                <h2>Risk Distribution</h2>
-                <p>
-                    Distribution of Text and URL analysis results.
+                <div class="section-heading cyber-section-heading">
+                    <div>
+                        <p class="panel-kicker">OVERVIEW</p>
+                        <h2>Risk Distribution</h2>
+                    </div>
+                    <span class="panel-symbol">◉</span>
+                </div>
+
+                <p class="panel-description">
+                    Breakdown of saved records by assigned risk level.
                 </p>
-            </div>
 
-            <div class="risk-chart">
+                <div class="risk-chart">
 
-                <div class="risk-row">
-
-                    <div class="risk-label">
-                        <span class="risk-dot high-dot"></span>
-                        High Risk
-                    </div>
-
-                    <div class="risk-track">
-                        <div class="risk-fill high-fill"
-                             style="width: {{ risk_distribution.percentages.High }}%;">
+                    <div class="risk-row">
+                        <div class="risk-label">
+                            <span class="risk-dot high-dot"></span>
+                            High Risk
                         </div>
+                        <div class="risk-track">
+                            <div class="risk-fill high-fill"
+                                 style="width: {{ risk_distribution.percentages.High }}%;">
+                            </div>
+                        </div>
+                        <strong>{{ risk_distribution.counts.High }}</strong>
                     </div>
 
-                    <strong>
-                        {{ risk_distribution.counts.High }}
-                    </strong>
+                    <div class="risk-row">
+                        <div class="risk-label">
+                            <span class="risk-dot medium-dot"></span>
+                            Medium Risk
+                        </div>
+                        <div class="risk-track">
+                            <div class="risk-fill medium-fill"
+                                 style="width: {{ risk_distribution.percentages.Medium }}%;">
+                            </div>
+                        </div>
+                        <strong>{{ risk_distribution.counts.Medium }}</strong>
+                    </div>
+
+                    <div class="risk-row">
+                        <div class="risk-label">
+                            <span class="risk-dot low-dot"></span>
+                            Low Risk
+                        </div>
+                        <div class="risk-track">
+                            <div class="risk-fill low-fill"
+                                 style="width: {{ risk_distribution.percentages.Low }}%;">
+                            </div>
+                        </div>
+                        <strong>{{ risk_distribution.counts.Low }}</strong>
+                    </div>
 
                 </div>
 
+                <div class="chart-footnote">
+                    Risk-classified records:
+                    <strong>{{ risk_distribution.total }}</strong>
+                </div>
 
-                <div class="risk-row">
+            </section>
 
-                    <div class="risk-label">
-                        <span class="risk-dot medium-dot"></span>
-                        Medium Risk
+            <section class="dashboard-panel cyber-panel tools-panel" id="analysis">
+
+                <div class="section-heading cyber-section-heading">
+                    <div>
+                        <p class="panel-kicker">INVESTIGATION</p>
+                        <h2>Analysis Tools</h2>
                     </div>
+                    <span class="panel-symbol">⌘</span>
+                </div>
 
-                    <div class="risk-track">
-                        <div class="risk-fill medium-fill"
-                             style="width: {{ risk_distribution.percentages.Medium }}%;">
-                        </div>
-                    </div>
+                <p class="panel-description">
+                    Choose a module to start a new analysis.
+                </p>
 
-                    <strong>
-                        {{ risk_distribution.counts.Medium }}
-                    </strong>
+                <div class="tool-list">
+
+                    <a class="tool-item" href="/text-analysis">
+                        <span class="tool-icon text-tool">T</span>
+                        <span>
+                            <strong>Text Analysis</strong>
+                            <small>Inspect suspicious messages and text</small>
+                        </span>
+                        <b>→</b>
+                    </a>
+
+                    <a class="tool-item" href="/url-analysis">
+                        <span class="tool-icon url-tool">↗</span>
+                        <span>
+                            <strong>URL Analysis</strong>
+                            <small>Check URLs for suspicious patterns</small>
+                        </span>
+                        <b>→</b>
+                    </a>
+
+                    <a class="tool-item" href="/file-analysis">
+                        <span class="tool-icon file-tool">▤</span>
+                        <span>
+                            <strong>File Analysis</strong>
+                            <small>Hash files and verify integrity</small>
+                        </span>
+                        <b>→</b>
+                    </a>
+
+                    <a class="tool-item" href="/photo-analysis">
+                        <span class="tool-icon photo-tool">▧</span>
+                        <span>
+                            <strong>Photo Analysis</strong>
+                            <small>Review image metadata and indicators</small>
+                        </span>
+                        <b>→</b>
+                    </a>
 
                 </div>
 
-
-                <div class="risk-row">
-
-                    <div class="risk-label">
-                        <span class="risk-dot low-dot"></span>
-                        Low Risk
-                    </div>
-
-                    <div class="risk-track">
-                        <div class="risk-fill low-fill"
-                             style="width: {{ risk_distribution.percentages.Low }}%;">
-                        </div>
-                    </div>
-
-                    <strong>
-                        {{ risk_distribution.counts.Low }}
-                    </strong>
-
-                </div>
-
-            </div>
-
-            <p class="chart-note">
-                Total risk-classified analyses:
-                {{ risk_distribution.total }}
-            </p>
+            </section>
 
         </section>
-
-
-        <!-- ANALYSIS TOOLS -->
-        <section class="analysis-section" id="analysis">
-
-            <div class="section-heading">
-                <h2>Analysis Tools</h2>
-                <p>Select a module to get started.</p>
-            </div>
-
-            <div class="cards">
-
-                <div class="card">
-
-                    <div class="card-icon">T</div>
-
-                    <h3>Text Analysis</h3>
-
-                    <p>
-                        Analyze suspicious messages and text
-                        for potentially harmful indicators.
-                    </p>
-
-                    <a href="/text-analysis" class="card-button">
-                        Open Text Analysis
-                    </a>
-
-                </div>
-
-
-                <div class="card">
-
-                    <div class="card-icon">U</div>
-
-                    <h3>URL Analysis</h3>
-
-                    <p>
-                        Examine URLs for suspicious patterns
-                        and possible security risks.
-                    </p>
-
-                    <a href="/url-analysis" class="card-button">
-                        Open URL Analysis
-                    </a>
-
-                </div>
-
-
-                <div class="card">
-
-                    <div class="card-icon">P</div>
-
-                    <h3>Photo Analysis</h3>
-
-                    <p>
-                        Extract image metadata, EXIF details, SHA-256
-                        hashes and JPEG recompression indicators.
-                    </p>
-
-                    <a href="/photo-analysis" class="card-button">
-                        Open Photo Analysis
-                    </a>
-
-                </div>
-
-
-                <div class="card">
-
-                    <div class="card-icon">F</div>
-
-                    <h3>File Analysis</h3>
-
-                    <p>
-                        Inspect file metadata, generate SHA-256
-                        hashes and verify file integrity against
-                        saved references.
-                    </p>
-
-                    <a href="/file-analysis" class="card-button">
-                        Open File Analysis
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
 
         <!-- RECENT ACTIVITY -->
-        <section class="dashboard-panel recent-panel">
+        <section class="dashboard-panel cyber-panel recent-panel">
 
             <div class="recent-heading">
 
-                <div class="section-heading">
-                    <h2>Recent Activity</h2>
-                    <p>Your latest five analysis records.</p>
+                <div class="section-heading cyber-section-heading">
+                    <div>
+                        <p class="panel-kicker">LATEST RECORDS</p>
+                        <h2>Recent Activity</h2>
+                        <p class="panel-description">
+                            Your latest five analysis records.
+                        </p>
+                    </div>
                 </div>
 
-                <a href="/history" class="card-button">
-                    View All Records
+                <a href="/history" class="view-all-link">
+                    View all records <span>→</span>
                 </a>
 
             </div>
-
 
             {% if recent_records %}
 
             <div class="recent-table-wrapper">
 
-                <table class="recent-table">
+                <table class="recent-table cyber-table">
 
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Analysis Type</th>
-                            <th>Risk Level</th>
-                            <th>Date</th>
-                            <th>Report</th>
+                            <th>RECORD</th>
+                            <th>ANALYSIS TYPE</th>
+                            <th>RISK LEVEL</th>
+                            <th>DATE</th>
+                            <th>REPORT</th>
                         </tr>
                     </thead>
 
@@ -311,8 +316,7 @@
                         {% for record in recent_records %}
 
                         <tr>
-
-                            <td>#{{ record.id }}</td>
+                            <td class="record-id">#{{ record.id }}</td>
 
                             <td>{{ record.analysis_type }}</td>
 
@@ -324,7 +328,9 @@
                                 {% elif record.risk_level == "Low" %}
                                     <span class="risk-badge low-badge">Low</span>
                                 {% else %}
-                                    <span class="risk-badge unknown-badge">Not applicable</span>
+                                    <span class="risk-badge unknown-badge">
+                                        Not applicable
+                                    </span>
                                 {% endif %}
                             </td>
 
@@ -333,10 +339,9 @@
                             <td>
                                 <a href="{{ url_for('download_report', record_id=record.id) }}"
                                    class="report-link">
-                                    Download
+                                    Download PDF ↗
                                 </a>
                             </td>
-
                         </tr>
 
                         {% endfor %}
@@ -350,7 +355,8 @@
             {% else %}
 
             <div class="empty-activity">
-                <h3>No Recent Activity</h3>
+                <span>◷</span>
+                <h3>No recent activity</h3>
                 <p>Complete your first analysis to see records here.</p>
             </div>
 
@@ -358,47 +364,35 @@
 
         </section>
 
-
-        <!-- HISTORY -->
-        <section class="about">
-
-            <h2>Analysis History</h2>
-
-            <p>
-                View previously completed Text, URL, File and Photo
-                Analysis records, search records using filters
-                and download PDF reports.
-            </p>
-
-            <a href="/history" class="card-button">
-                View Analysis History
-            </a>
-
-            <a href="/history" class="card-button">
-                Search &amp; Filter Records
-            </a>
-
-        </section>
-
-
         <!-- ABOUT -->
-        <section class="about" id="about">
+        <section class="about cyber-about" id="about">
 
-            <h2>About CyberTrace</h2>
+            <div class="about-mark">⌁</div>
 
-            <p>
-                CyberTrace is a cybersecurity and digital
-                forensics project designed to analyze
-                suspicious digital information, identify
-                potentially harmful indicators, generate
-                SHA-256 hashes and verify file integrity.
-            </p>
+            <div class="about-copy">
+                <p class="panel-kicker">ABOUT THE PLATFORM</p>
+                <h2>CyberTrace</h2>
+                <p>
+                    CyberTrace is a cybersecurity and digital forensics
+                    project designed to examine suspicious digital
+                    information, identify potentially harmful indicators,
+                    generate SHA-256 hashes, verify file integrity
+                    and create PDF reports.
+                </p>
+            </div>
+
+            <div class="about-points">
+                <span><b>✓</b> Multi-type analysis</span>
+                <span><b>✓</b> File integrity verification</span>
+                <span><b>✓</b> Analysis history and PDF reports</span>
+            </div>
 
         </section>
 
-
-        <footer>
-            <p>© 2026 CyberTrace | College Project</p>
+        <!-- FOOTER -->
+        <footer class="cyber-footer">
+            <p>© 2026 CyberTrace <span>•</span> Digital Forensics Platform</p>
+            <p><span class="footer-status-dot"></span> Investigate responsibly</p>
         </footer>
 
     </main>

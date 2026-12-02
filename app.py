@@ -23,17 +23,24 @@ from modules.report_generator import generate_report
 
 
 app = Flask(__name__)
+
+# Maximum upload size: 16 MB
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
+# Initialize database
 initialize_db()
 
 
+# FILE SIZE ERROR
 @app.errorhandler(413)
 def file_too_large(error):
     return "Upload failed: Maximum file size allowed is 16 MB.", 413
 
 
+# ==========================================
 # DASHBOARD
+# ==========================================
+
 @app.route("/")
 def home():
 
@@ -41,15 +48,54 @@ def home():
     recent_records = get_recent_history(5)
     risk_distribution = get_risk_distribution()
 
+    # Analysis Type Distribution
+    analysis_types = {
+        "Text Analysis": 0,
+        "URL Analysis": 0,
+        "File Analysis": 0,
+        "Photo Analysis": 0
+    }
+
+    all_records = get_history()
+
+    for record in all_records:
+
+        analysis_type = record["analysis_type"]
+
+        if analysis_type in analysis_types:
+            analysis_types[analysis_type] += 1
+
+    # Calculate percentages
+    analysis_type_total = sum(analysis_types.values())
+
+    analysis_type_percentages = {}
+
+    for name, count in analysis_types.items():
+
+        if analysis_type_total > 0:
+            percentage = round(
+                (count / analysis_type_total) * 100
+            )
+        else:
+            percentage = 0
+
+        analysis_type_percentages[name] = percentage
+
     return render_template(
         "index.html",
         stats=stats,
         recent_records=recent_records,
-        risk_distribution=risk_distribution
+        risk_distribution=risk_distribution,
+        analysis_types=analysis_types,
+        analysis_type_percentages=analysis_type_percentages,
+        analysis_type_total=analysis_type_total
     )
 
 
+# ==========================================
 # TEXT ANALYSIS
+# ==========================================
+
 @app.route("/text-analysis", methods=["GET", "POST"])
 def text_analysis():
 
@@ -58,15 +104,26 @@ def text_analysis():
     if request.method == "POST":
 
         user_text = request.form.get("user_text", "")
+
         result = analyze_text(user_text)
 
         if result.get("risk_level") != "No Input":
-            save_analysis("Text Analysis", user_text, result)
+            save_analysis(
+                "Text Analysis",
+                user_text,
+                result
+            )
 
-    return render_template("text_analysis.html", result=result)
+    return render_template(
+        "text_analysis.html",
+        result=result
+    )
 
 
+# ==========================================
 # URL ANALYSIS
+# ==========================================
+
 @app.route("/url-analysis", methods=["GET", "POST"])
 def url_analysis():
 
@@ -75,15 +132,29 @@ def url_analysis():
     if request.method == "POST":
 
         user_url = request.form.get("url", "")
+
         result = analyze_url(user_url)
 
-        if result.get("risk_level") not in ["No Input", "Invalid URL"]:
-            save_analysis("URL Analysis", user_url, result)
+        if result.get("risk_level") not in [
+            "No Input",
+            "Invalid URL"
+        ]:
+            save_analysis(
+                "URL Analysis",
+                user_url,
+                result
+            )
 
-    return render_template("url_analysis.html", result=result)
+    return render_template(
+        "url_analysis.html",
+        result=result
+    )
 
 
+# ==========================================
 # FILE ANALYSIS AND INTEGRITY VERIFICATION
+# ==========================================
+
 @app.route("/file-analysis", methods=["GET", "POST"])
 def file_analysis():
 
@@ -108,9 +179,13 @@ def file_analysis():
                 )
 
                 if saved:
-                    reference_message = "Reference hash saved successfully."
+                    reference_message = (
+                        "Reference hash saved successfully."
+                    )
                 else:
-                    reference_message = "This file reference already exists."
+                    reference_message = (
+                        "This file reference already exists."
+                    )
 
             elif action == "compare":
 
@@ -118,7 +193,9 @@ def file_analysis():
                     result["sha256"]
                 )
 
-                integrity_status = "MATCH" if reference else "NO MATCH"
+                integrity_status = (
+                    "MATCH" if reference else "NO MATCH"
+                )
 
             save_analysis(
                 "File Analysis",
@@ -134,42 +211,81 @@ def file_analysis():
     )
 
 
-# PHOTO ANALYSIS (MODEL-FREE)
+# ==========================================
+# PHOTO ANALYSIS
+# ==========================================
+
 @app.route("/photo-analysis", methods=["GET", "POST"])
 def photo_analysis():
+
     result = None
 
     if request.method == "POST":
+
         uploaded_image = request.files.get("photo")
+
         result = analyze_image(uploaded_image)
 
         if result and not result.get("error"):
-            save_analysis("Photo Analysis", result["filename"], result)
 
-    return render_template("photo_analysis.html", result=result)
+            save_analysis(
+                "Photo Analysis",
+                result["filename"],
+                result
+            )
+
+    return render_template(
+        "photo_analysis.html",
+        result=result
+    )
 
 
+# ==========================================
 # ANALYSIS HISTORY WITH SEARCH AND FILTERS
+# ==========================================
+
 @app.route("/history")
 def history():
 
     records = get_history()
 
     # Read filter values from URL
-    search_query = request.args.get("search", "").strip()
-    analysis_type = request.args.get("analysis_type", "").strip()
-    risk_level = request.args.get("risk_level", "").strip()
-    date_from = request.args.get("date_from", "").strip()
-    date_to = request.args.get("date_to", "").strip()
+    search_query = request.args.get(
+        "search", ""
+    ).strip()
+
+    analysis_type = request.args.get(
+        "analysis_type", ""
+    ).strip()
+
+    risk_level = request.args.get(
+        "risk_level", ""
+    ).strip()
+
+    date_from = request.args.get(
+        "date_from", ""
+    ).strip()
+
+    date_to = request.args.get(
+        "date_to", ""
+    ).strip()
 
     # Validate date values
     for date_value in [date_from, date_to]:
+
         if date_value:
+
             try:
-                datetime.strptime(date_value, "%Y-%m-%d")
+                datetime.strptime(
+                    date_value,
+                    "%Y-%m-%d"
+                )
+
             except ValueError:
+
                 if date_value == date_from:
                     date_from = ""
+
                 if date_value == date_to:
                     date_to = ""
 
@@ -181,9 +297,11 @@ def history():
 
         # Search in analysis type and input details
         if search_query:
+
             searchable_text = (
-                str(record["analysis_type"] or "") + " " +
-                str(record["input_data"] or "")
+                str(record["analysis_type"] or "")
+                + " "
+                + str(record["input_data"] or "")
             ).casefold()
 
             if search_query.casefold() not in searchable_text:
@@ -191,18 +309,24 @@ def history():
 
         # Filter by analysis type
         if analysis_type:
+
             if record["analysis_type"] != analysis_type:
                 continue
 
         # Filter by risk level
         if risk_level:
-            record_risk = str(record["risk_level"] or "Unknown")
+
+            record_risk = str(
+                record["risk_level"] or "Unknown"
+            )
 
             if record_risk != risk_level:
                 continue
 
         # Filter by starting date
-        record_date = str(record["created_at"] or "")[:10]
+        record_date = str(
+            record["created_at"] or ""
+        )[:10]
 
         if date_from and record_date < date_from:
             continue
@@ -226,7 +350,10 @@ def history():
     )
 
 
+# ==========================================
 # DOWNLOAD PDF REPORT
+# ==========================================
+
 @app.route("/download-report/<int:record_id>")
 def download_report(record_id):
 
@@ -244,6 +371,10 @@ def download_report(record_id):
         mimetype="application/pdf"
     )
 
+
+# ==========================================
+# RUN APPLICATION
+# ==========================================
 
 if __name__ == "__main__":
     app.run(debug=True)
